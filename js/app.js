@@ -64,13 +64,18 @@ const NAMES = { K: 'King Tower', Q: 'Queen Tower' };
 let bandEl = null;
 function pickBand(x, y) {
   const v = data.views[view]; if (!v || !v.towers) return null; const p = front.toImage(x, y);
-  for (const [k, t] of Object.entries(v.towers).sort((a, b) => a[1].dist - b[1].dist))
-    for (const [l, poly] of Object.entries(t.bands)) if (inside(p, poly)) return { k, l: +l, poly };
+  /* floor outlines overlap in perspective: the gold level wins, then the floor whose middle is nearest */
+  const home = v.towers.K?.bands?.[apt.level]; if (home && inside(p, home)) return { k: 'K', l: apt.level, poly: home };
+  for (const [k, t] of Object.entries(v.towers).sort((a, b) => a[1].dist - b[1].dist)) {
+    let best = null, gap = 9;
+    for (const [l, poly] of Object.entries(t.bands)) if (inside(p, poly)) { const g = Math.abs(centre(poly)[1] - p[1]); if (g < gap) { gap = g; best = { k, l: +l, poly }; } }
+    if (best) return best;
+  }
   return null;
 }
 const polyEl = (poly, cls) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); e.setAttribute('points', poly.map(q => (q[0] * W).toFixed(1) + ',' + (q[1] * H).toFixed(1)).join(' ')); e.setAttribute('class', cls); return e; };
 function dressTowers() {
-  const b = data.views[view].towers.K.bands[apt.level]; if (!b) return;
+  const b = data.views[view]?.towers?.K?.bands?.[apt.level]; if (!b) return;
   front.svg.appendChild(polyEl(b, 'band home')); bandEl = null;
   const c = centre(b), right = b.reduce((m, q) => Math.max(m, q[0]), 0);
   addMark('tag', `<b>${apt.code}</b> ${apt.name} · Available`, [right, c[1]], () => go('residence'));
@@ -107,13 +112,13 @@ async function go(target) {
       from === 'inside' ? await cut('arrival') : await swap('arrival', [.52, .8], 1.8);
       setMode('arrival');
     } else {
-      const b = data.views[view] && data.views[view].towers && data.views[view].towers.K.bands[apt.level];
+      const b = data.views[view]?.towers?.K?.bands?.[apt.level];
       from === 'inside' ? await cut('cutaway') : await swap('cutaway', b ? centre(b) : null, b ? 3.2 : 1.4, 1300);
       setMode('residence'); const pins = data.views.cutaway.pins;
       apt.rooms.forEach((r, i) => addMark('pin', `<span>${String(i + 1).padStart(2, '0')}</span><b>${r.name}</b>`, pins[r.id], () => enter(i)));
     }
     drawLabels(); if (from === 'inside') await fade(0, 450);
-  } finally { busy = false; }
+  } catch (e) { console.error(e); veil.style.opacity = 0; } finally { busy = false; }
 }
 
 /* ------------------------------------------------------------------ inside: 360° rooms */
