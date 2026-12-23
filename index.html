@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King &amp; Queen Towers · Residences</title>
+<meta name="description" content="Explore the King and Queen Towers: choose a residence, open the floor and look around every room, by day, at golden hour and at night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+} }
+</script>
+</head>
+<body class="mode-loading">
+<div id="stage"></div>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="veil"></div>
+
+<header class="nav">
+  <nav class="nav-links">
+    <button data-go="exterior" class="on">Towers</button>
+    <button data-go="residence">Residence K48</button>
+    <button data-go="arrival">Arrival</button>
+  </nav>
+  <div class="brand">
+    <svg viewBox="0 0 64 34" aria-hidden="true"><path d="M6 30h52M8 26l-4-18 13 10L32 3l15 15 13-10-4 18z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <b>KING &amp; QUEEN</b><span>TWIN TOWER RESIDENCES</span>
+  </div>
+  <div class="nav-cta"><button class="btn gold" data-book>Book a viewing</button></div>
+</header>
+
+<!-- tower view -->
+<aside id="floors" class="panel only-exterior">
+  <h6>Choose a residence</h6>
+  <ul>
+    <li class="avail" data-go="residence"><b>K48</b><span>The Royal Residence</span><i>601 m²</i><em>Available</em></li>
+    <li><b>K60</b><span>The Sovereign</span><i></i><em>Coming soon</em></li>
+    <li><b>K36</b><span>The Regent</span><i></i><em>Coming soon</em></li>
+    <li><b>Q52</b><span>The Empress</span><i></i><em>Coming soon</em></li>
+    <li><b>Q40</b><span>The Duchess</span><i></i><em>Coming soon</em></li>
+  </ul>
+</aside>
+<p id="hint" class="only-exterior">Hover a floor · Click the gold level to step inside</p>
+<div id="arrive" class="only-arrival"><small>Arrival · Ground level</small><h1>The Chessboard Plaza</h1><p>A private drive, glass canopies and gardens at the foot of both towers.</p></div>
+<div id="tip"></div>
+
+<!-- residence (cut-away) view -->
+<aside id="res" class="panel only-residence">
+  <h6>Residence · King Tower · Level 48 <em>Available</em></h6>
+  <h2><b>K48</b> <i>The Royal Residence</i></h2>
+  <dl>
+    <div><dt>Interior</dt><dd id="sInt">–</dd></div>
+    <div><dt>Terrace</dt><dd id="sTer">–</dd></div>
+    <div><dt>Bedrooms</dt><dd id="sBed">–</dd></div>
+    <div><dt>Ceiling</dt><dd id="sCeil">–</dd></div>
+  </dl>
+  <h6 class="sub">Step inside</h6>
+  <ol id="resRooms"></ol>
+  <div class="row">
+    <button class="round" data-go="exterior" title="Back to the towers">←</button>
+    <button class="btn light" data-book>Book a viewing <span>→</span></button>
+  </div>
+</aside>
+
+<!-- inside view -->
+<div class="only-inside">
+  <div id="counter"><b>01</b><span>of 06 · Inside K48</span></div>
+  <button id="closeInside" class="round" title="Back to the floor">✕</button>
+  <button id="prevRoom" class="round side left" title="Previous room">‹</button>
+  <button id="nextRoom" class="round side right" title="Next room">›</button>
+  <div id="roomTitle"><small></small><h1></h1><p></p></div>
+  <div id="roomTabs"></div>
+  <button class="btn light bookInside" data-book>Book a viewing <span>→</span></button>
+  <p id="lookHint">Drag to look around · Scroll to zoom</p>
+</div>
+
+<!-- time of day -->
+<div id="time" class="panel">
+  <span class="ico">☀</span>
+  <div class="track"><output id="timeLabel">4:30 PM</output><input id="timeRange" type="range" min="6" max="21" step="0.05" value="16.5" aria-label="Time of day"></div>
+  <span class="ico">☾</span>
+</div>
+
+<!-- booking -->
+<div id="modal" hidden>
+  <form class="sheet" id="bookForm">
+    <button type="button" class="round x" data-close>✕</button>
+    <h6>Private viewing</h6>
+    <h2>Visit at the <i>hour you choose.</i></h2>
+    <label>Full name<input name="name" required autocomplete="name"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <div class="two"><label>Phone (optional)<input name="phone" autocomplete="tel"></label><label>Preferred date<input name="date" type="date"></label></div>
+    <label>Residence<select name="res"><option>K48 · The Royal Residence</option></select></label>
+    <div class="chips"><label><input type="radio" name="slot" value="Morning" checked><span>Morning</span></label><label><input type="radio" name="slot" value="Afternoon"><span>Afternoon</span></label><label><input type="radio" name="slot" value="Golden hour"><span>Golden hour</span></label></div>
+    <button class="btn light wide">Request my viewing <span>→</span></button>
+    <p class="fine" id="bookNote">This is a demonstration. No information is sent or stored.</p>
+  </form>
+</div>
+
+<div id="loader"><div><svg viewBox="0 0 64 34"><path d="M6 30h52M8 26l-4-18 13 10L32 3l15 15 13-10-4 18z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>KING &amp; QUEEN</b><span>TWIN TOWER RESIDENCES</span><div class="bar"><i id="bar"></i></div><p id="loadMsg">Preparing the towers…</p></div></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
