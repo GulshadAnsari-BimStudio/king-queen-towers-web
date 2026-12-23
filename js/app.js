@@ -53,7 +53,9 @@ function clearMarks() { marks.forEach(m => m.el.remove()); marks = []; }
 function drawLabels() {
   for (const m of marks) {
     const p = typeof m.at === 'function' ? m.at() : front.toScreen(m.at);
-    m.el.style.display = p ? '' : 'none'; if (p) m.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+    m.el.style.display = p ? '' : 'none'; if (!p) continue;
+    if (m.el.classList.contains('tag')) { const max = innerWidth - m.el.offsetWidth - 24; m.el.classList.toggle('flat', p[0] > max); p[0] = Math.min(p[0], max); }      // keep the gold label on screen on a phone
+    m.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
   }
 }
 
