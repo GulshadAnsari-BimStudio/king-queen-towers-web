@@ -159,7 +159,7 @@ const pano = (() => {
     const a = await texture(id, ta), b = k > .001 ? await texture(id, tb) : null; if (!current || current.id !== id) return;
     mat.uniforms.a.value = a; if (b) mat.uniforms.b.value = b; mat.uniforms.k.value = b ? k : 0; dirty = true;
   }
-  function look(r) { const d = P(r.look, r.cam).normalize(); lon = Math.atan2(d.x, -d.z); lat = Math.asin(d.y) * .6; fov = 78; }
+  function look(r) { const d = P(r.look, r.cam).normalize(); lon = Math.atan2(d.x, -d.z); lat = clamp(Math.asin(d.y) * .6, -.2, .09); fov = 78; }      // start close to level so walls and columns stand upright
   async function open(r) {
     if (!renderer) init(); const [ta, tb, k] = blend(); await texture(r.id, ta); if (k > .001) await texture(r.id, tb);
     for (const key of Object.keys(tex)) if (!key.startsWith(r.id + '_')) { tex[key].dispose(); delete tex[key]; }

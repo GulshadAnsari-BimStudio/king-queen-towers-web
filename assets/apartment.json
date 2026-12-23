@@ -377,7 +377,7 @@
   {
    "id": "terrace",
    "name": "Sky terrace",
-   "note": "Face to face with the Queen",
+   "note": "Wrap-around lounge \u00b7 Queen Tower view",
    "area": 322,
    "cam": [
     -22.951,
@@ -385,9 +385,9 @@
     203.2
    ],
    "look": [
-    -76.0,
-    45.0,
-    243.6
+    -22.95,
+    -3.0,
+    202.9
    ],
    "path": [
     [
